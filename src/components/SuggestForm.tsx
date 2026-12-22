@@ -67,10 +67,12 @@ export function SuggestForm({ site }: SuggestFormProps) {
     const nextErrors: FormErrors = {};
     if (projectName.trim().length === 0) {
       nextErrors.projectName = "Please enter the project or website name.";
+    } else if (projectName.trim().length > 120) {
+      nextErrors.projectName = "Project or website name must be 120 characters or fewer.";
     }
     if (link.trim().length === 0) {
       nextErrors.link = "Please enter a link.";
-    } else if (!isValidHttpUrl(link)) {
+    } else if (link.trim().length > 500 || !isValidHttpUrl(link)) {
       nextErrors.link = "Please enter a valid link starting with https:// or http://.";
     }
     if (!listType) {
@@ -86,6 +88,9 @@ export function SuggestForm({ site }: SuggestFormProps) {
     setSubmitFailed(false);
     setSubmitting(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -95,14 +100,16 @@ export function SuggestForm({ site }: SuggestFormProps) {
         },
         body: JSON.stringify({
           access_key: site.web3formsAccessKey,
-          subject: `[IC Trove Suggestion] ${projectName.trim()} (${listType})`,
-          from_name: sender.trim() || "IC Trove Visitor",
-          sender: sender.trim() || "(not provided)",
-          project_name: projectName.trim(),
-          link: link.trim(),
+          botcheck: "",
+          subject: `[IC Trove Suggestion] ${projectName.trim().slice(0, 120)} (${listType})`,
+          from_name: sender.trim().slice(0, 120) || "IC Trove Visitor",
+          sender: sender.trim().slice(0, 120) || "(not provided)",
+          project_name: projectName.trim().slice(0, 120),
+          link: link.trim().slice(0, 500),
           list: listType,
-          reason: reason.trim() || "(none)",
+          reason: reason.trim().slice(0, 2000) || "(none)",
         }),
+        signal: controller.signal,
       });
 
       const payload = (await response.json().catch(() => null)) as { success?: boolean } | null;
@@ -114,6 +121,7 @@ export function SuggestForm({ site }: SuggestFormProps) {
     } catch {
       setSubmitFailed(true);
     } finally {
+      window.clearTimeout(timeoutId);
       setSubmitting(false);
     }
   }
@@ -136,7 +144,7 @@ export function SuggestForm({ site }: SuggestFormProps) {
 
           <ul className="mt-8 space-y-2.5">
             {site.contactLinks.map((contact) => {
-              const isExternal = !contact.url.startsWith("mailto:");
+              const isExternal = !contact.url.toLowerCase().startsWith("mailto:");
               return (
                 <li key={`${contact.label}-${contact.url}`}>
                   <a
@@ -208,10 +216,11 @@ export function SuggestForm({ site }: SuggestFormProps) {
                 <input
                   id="suggest-sender"
                   type="text"
+                  maxLength={120}
                   value={sender}
                   onChange={(e) => setSender(e.target.value)}
                   placeholder="So I can reply or credit you"
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:bg-[var(--surface)] focus:outline-none transition-colors"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)] transition-colors"
                 />
               </div>
 
@@ -223,16 +232,21 @@ export function SuggestForm({ site }: SuggestFormProps) {
                   id="suggest-name"
                   type="text"
                   required
+                  maxLength={120}
+                  aria-invalid={Boolean(errors.projectName)}
+                  aria-describedby={errors.projectName ? "suggest-name-error" : undefined}
                   value={projectName}
                   onChange={(e) => {
                     setProjectName(e.target.value);
                     if (errors.projectName) setErrors((prev) => ({ ...prev, projectName: undefined }));
                   }}
                   placeholder="e.g. Penpot"
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:bg-[var(--surface)] focus:outline-none transition-colors"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)] transition-colors"
                 />
                 {errors.projectName && (
-                  <p className="mt-1 text-xs text-red-600">{errors.projectName}</p>
+                  <p id="suggest-name-error" role="alert" className="mt-1 text-xs text-red-600">
+                    {errors.projectName}
+                  </p>
                 )}
               </div>
 
@@ -244,18 +258,28 @@ export function SuggestForm({ site }: SuggestFormProps) {
                   id="suggest-link"
                   type="url"
                   required
+                  maxLength={500}
+                  aria-invalid={Boolean(errors.link)}
+                  aria-describedby={errors.link ? "suggest-link-error" : undefined}
                   value={link}
                   onChange={(e) => {
                     setLink(e.target.value);
                     if (errors.link) setErrors((prev) => ({ ...prev, link: undefined }));
                   }}
                   placeholder="https://..."
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:bg-[var(--surface)] focus:outline-none transition-colors"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)] transition-colors"
                 />
-                {errors.link && <p className="mt-1 text-xs text-red-600">{errors.link}</p>}
+                {errors.link && (
+                  <p id="suggest-link-error" role="alert" className="mt-1 text-xs text-red-600">
+                    {errors.link}
+                  </p>
+                )}
               </div>
 
-              <fieldset>
+              <fieldset
+                aria-invalid={Boolean(errors.listType)}
+                aria-describedby={errors.listType ? "suggest-list-type-error" : undefined}
+              >
                 <legend className="block text-xs font-medium text-[var(--ink-body)]">
                   Which list? <span className="text-red-600">*</span>
                 </legend>
@@ -265,7 +289,7 @@ export function SuggestForm({ site }: SuggestFormProps) {
                     return (
                       <label
                         key={option}
-                        className={`flex items-center justify-center rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`flex items-center justify-center rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ink)] ${
                           checked
                             ? "border-[var(--ink)] bg-[var(--ink)] text-white"
                             : "border-[var(--border)] bg-[var(--bg)] text-[var(--ink-body)] hover:border-[var(--border-hover)]"
@@ -287,7 +311,11 @@ export function SuggestForm({ site }: SuggestFormProps) {
                     );
                   })}
                 </div>
-                {errors.listType && <p className="mt-1 text-xs text-red-600">{errors.listType}</p>}
+                {errors.listType && (
+                  <p id="suggest-list-type-error" role="alert" className="mt-1 text-xs text-red-600">
+                    {errors.listType}
+                  </p>
+                )}
               </fieldset>
 
               <div>
@@ -297,10 +325,11 @@ export function SuggestForm({ site }: SuggestFormProps) {
                 <textarea
                   id="suggest-reason"
                   rows={3}
+                  maxLength={2000}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="A quick note on what makes it useful..."
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:bg-[var(--surface)] focus:outline-none transition-colors resize-y"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)] transition-colors resize-y"
                 />
               </div>
 

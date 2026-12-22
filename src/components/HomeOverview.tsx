@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import { AlertCircle, Shuffle, X } from "lucide-react";
 import { buildCountsLine, getLatestAdditions, pickRandomCard } from "@/lib/filters";
 import type { CardItem, CardWithSource } from "@/lib/types";
@@ -14,18 +14,21 @@ interface HomeOverviewProps {
 }
 
 function HomeOverviewInner({ openSource, websites }: HomeOverviewProps) {
-  const allCards: CardWithSource[] = [
-    ...openSource.map((card) => ({
-      ...card,
-      tabId: "open-source" as const,
-      tabLabel: "Open Source",
-    })),
-    ...websites.map((card) => ({
-      ...card,
-      tabId: "websites" as const,
-      tabLabel: "Websites",
-    })),
-  ];
+  const allCards: CardWithSource[] = useMemo(
+    () => [
+      ...openSource.map((card) => ({
+        ...card,
+        tabId: "open-source" as const,
+        tabLabel: "Open Source",
+      })),
+      ...websites.map((card) => ({
+        ...card,
+        tabId: "websites" as const,
+        tabLabel: "Websites",
+      })),
+    ],
+    [openSource, websites],
+  );
 
   const { activeCard, notFound, openCard, closeCard, dismissNotFound } =
     useOverlaySelection(allCards);

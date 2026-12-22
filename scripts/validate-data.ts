@@ -40,9 +40,14 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-function resolvePublicAssetPath(publicDir: string, src: string): string {
+function resolvePublicAssetPath(publicDir: string, src: string): string | null {
   const relative = src.replace(/^\/+/, "");
-  return path.join(publicDir, relative);
+  const resolvedPublicDir = path.resolve(publicDir);
+  const resolvedPath = path.resolve(resolvedPublicDir, relative);
+  if (!resolvedPath.startsWith(resolvedPublicDir + path.sep)) {
+    return null;
+  }
+  return resolvedPath;
 }
 
 function checkImageAsset(
@@ -58,8 +63,25 @@ function checkImageAsset(
     return;
   }
   const fullPath = resolvePublicAssetPath(publicDir, src);
+  if (!fullPath) {
+    errors.push(`${contextLabel}: image path "${src}" escapes public/.`);
+    return;
+  }
   if (!fs.existsSync(fullPath)) {
     errors.push(`${contextLabel}: image file "${src}" does not exist in public/.`);
+    return;
+  }
+  const lstats = fs.lstatSync(fullPath);
+  if (lstats.isSymbolicLink()) {
+    errors.push(`${contextLabel}: image path "${src}" must not be a symlink.`);
+    return;
+  }
+  const realPublicDir = fs.realpathSync(publicDir);
+  const realFilePath = fs.realpathSync(fullPath);
+  const cmpPublic = process.platform === "win32" ? realPublicDir.toLowerCase() : realPublicDir;
+  const cmpFile = process.platform === "win32" ? realFilePath.toLowerCase() : realFilePath;
+  if (!cmpFile.startsWith(cmpPublic + path.sep)) {
+    errors.push(`${contextLabel}: image path "${src}" resolves outside public/.`);
     return;
   }
   const stats = fs.statSync(fullPath);

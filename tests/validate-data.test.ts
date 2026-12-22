@@ -88,8 +88,14 @@ describe("validator helpers", () => {
 
   it("validates http(s) and optional mailto URLs", () => {
     expect(isValidUrl("https://github.com/Vann-9214")).toBe(true);
+    expect(isValidUrl("http://example.com")).toBe(true);
     expect(isValidUrl("mailto:owner@example.com", true)).toBe(true);
     expect(isValidUrl("mailto:owner@example.com", false)).toBe(false);
+    expect(isValidUrl("mailto:", true)).toBe(false);
+    expect(isValidUrl("mailto:   ", true)).toBe(false);
+    expect(isValidUrl("javascript:alert(1)", true)).toBe(false);
+    expect(isValidUrl("data:text/html,<script>alert(1)</script>", true)).toBe(false);
+    expect(isValidUrl("ftp://example.com/file.txt", true)).toBe(false);
     expect(isValidUrl("not-a-url", true)).toBe(false);
   });
 });
@@ -154,5 +160,145 @@ describe("validateProjectData", () => {
     expect(result.errors).toEqual([]);
     expect(result.warnings.length).toBe(1);
     expect(result.warnings[0]).toContain("big.png");
+  });
+
+  it("rejects path traversal, non-leading-slash, and directory image paths", () => {
+    const dir = createFixture({
+      openSource: [
+        {
+          ...validCard,
+          slug: "traversal-card",
+          name: "Traversal Card",
+          images: [{ src: "/../../package.json", alt: "Escapes public" }],
+        },
+        {
+          ...validCard,
+          slug: "relative-src",
+          name: "Relative Src Card",
+          images: [{ src: "images/sample.svg", alt: "No leading slash" }],
+        },
+        {
+          ...validCard,
+          slug: "dir-src",
+          name: "Dir Src Card",
+          images: [{ src: "/images", alt: "Directory path" }],
+        },
+      ],
+    });
+    const outsidePkg = path.join(path.dirname(dir), "package.json");
+    const createdOutside = !fs.existsSync(outsidePkg);
+    if (createdOutside) {
+      fs.writeFileSync(outsidePkg, "{}");
+    }
+    try {
+      const result = validateProjectData(dir);
+      expect(result.errors.some((e) => e.includes("escapes public/"))).toBe(true);
+      expect(result.errors.some((e) => e.includes('must start with "/"'))).toBe(true);
+      expect(result.errors.some((e) => e.includes("is not a file"))).toBe(true);
+    } finally {
+      if (createdOutside) {
+        fs.rmSync(outsidePkg, { force: true });
+      }
+    }
+  });
+
+  it("rejects invalid slug formats and same-file duplicate slugs", () => {
+    const dir = createFixture({
+      openSource: [
+        { ...validCard, slug: "UpperCase", name: "Upper Card" },
+        { ...validCard, slug: "bad_slug", name: "Underscore Card" },
+        { ...validCard, slug: "-leading", name: "Leading Hyphen" },
+        { ...validCard, slug: "trailing-", name: "Trailing Hyphen" },
+        { ...validCard, slug: "dup-slug", name: "First Dup" },
+        { ...validCard, slug: "dup-slug", name: "Second Dup" },
+      ],
+    });
+    const result = validateProjectData(dir);
+    expect(result.errors.some((e) => e.includes('"UpperCase"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('"bad_slug"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('"-leading"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('"trailing-"'))).toBe(true);
+    expect(
+      result.errors.some(
+        (e) =>
+          e.includes('Duplicate slug "dup-slug"') &&
+          e.includes("First Dup") &&
+          e.includes("Second Dup"),
+      ),
+    ).toBe(true);
+  });
+
+  it("reports missing JSON, invalid JSON, and non-array card roots", () => {
+    const dir = createFixture();
+    fs.unlinkSync(path.join(dir, "data", "websites.json"));
+    fs.writeFileSync(path.join(dir, "data", "open-source.json"), "{ invalid json");
+    const missingAndInvalid = validateProjectData(dir);
+    expect(missingAndInvalid.errors.some((e) => e.includes("data/websites.json: file is missing"))).toBe(
+      true,
+    );
+    expect(missingAndInvalid.errors.some((e) => e.includes("data/open-source.json: invalid JSON"))).toBe(
+      true,
+    );
+
+    fs.writeFileSync(path.join(dir, "data", "open-source.json"), JSON.stringify({ not: "array" }));
+    fs.writeFileSync(path.join(dir, "data", "websites.json"), "[]");
+    const nonArray = validateProjectData(dir);
+    expect(
+      nonArray.errors.some((e) => e.includes("data/open-source.json: root value must be a JSON array")),
+    ).toBe(true);
+  });
+
+  it("reports site.json required-field failures", () => {
+    const dir = createFixture({
+      site: {
+        heroHeadline: "   ",
+        heroTagline: "",
+        aboutParagraphs: [],
+        avatar: "",
+        suggestNote: "",
+        web3formsAccessKey: "",
+        contactLinks: [{ label: "", url: "javascript:alert(1)" }],
+      },
+    });
+    const result = validateProjectData(dir);
+    expect(result.errors.some((e) => e.includes('"heroHeadline"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('"heroTagline"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('"aboutParagraphs"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('"avatar"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('"suggestNote"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('"web3formsAccessKey"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('missing or empty "label"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('invalid "url"'))).toBe(true);
+  });
+
+  it("rejects missing alt text and empty or non-string tags", () => {
+    const dir = createFixture({
+      openSource: [
+        {
+          ...validCard,
+          slug: "bad-alt-card",
+          name: "Bad Alt Card",
+          images: [{ src: "/images/sample.svg", alt: "   " }],
+        },
+        {
+          ...validCard,
+          slug: "empty-tag-card",
+          name: "Empty Tag Card",
+          tags: ["valid", ""],
+        },
+        {
+          ...validCard,
+          slug: "non-string-tag-card",
+          name: "Non String Tag Card",
+          tags: ["valid", 42],
+        },
+      ],
+    });
+    const result = validateProjectData(dir);
+    expect(result.errors.some((e) => e.includes('Bad Alt Card') && e.includes('"alt"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes("Empty Tag Card") && e.includes('"tags"'))).toBe(true);
+    expect(
+      result.errors.some((e) => e.includes("Non String Tag Card") && e.includes('"tags"')),
+    ).toBe(true);
   });
 });

@@ -55,7 +55,7 @@ export function FilterToolbar({
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Search by name, description, or tag..."
             aria-label="Search collection"
-            className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-10 pr-9 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:outline-none transition-colors"
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-10 pr-9 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)] transition-colors"
           />
           {query.length > 0 && (
             <button
@@ -79,7 +79,7 @@ export function FilterToolbar({
             aria-label="Sort collection"
             value={sort}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
-            className="w-full sm:w-auto appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-8 pr-8 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none transition-colors cursor-pointer"
+            className="w-full sm:w-auto appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-8 pr-8 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)] transition-colors cursor-pointer"
           >
             <option value="newest">Newest</option>
             <option value="oldest">Oldest</option>

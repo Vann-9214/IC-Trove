@@ -26,10 +26,15 @@ function formatDate(isoDate: string): string {
 export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!card) return;
+    if (copyTimeoutRef.current !== null) {
+      clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = null;
+    }
     setCopied(false);
 
     const previousOverflow = document.body.style.overflow;
@@ -70,6 +75,10 @@ export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      if (copyTimeoutRef.current !== null) {
+        clearTimeout(copyTimeoutRef.current);
+        copyTimeoutRef.current = null;
+      }
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
@@ -78,8 +87,14 @@ export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
   const handleCopyLink = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
+      if (copyTimeoutRef.current !== null) {
+        clearTimeout(copyTimeoutRef.current);
+      }
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      copyTimeoutRef.current = setTimeout(() => {
+        copyTimeoutRef.current = null;
+        setCopied(false);
+      }, 1800);
     } catch {
       // Clipboard API may be unavailable in non-secure contexts
     }
@@ -122,9 +137,13 @@ export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <span className="sr-only" aria-live="polite">
+              {copied ? "Link copied to clipboard" : ""}
+            </span>
             <button
               type="button"
               onClick={handleCopyLink}
+              aria-label={copied ? "Link copied" : "Copy link"}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-body)] hover:border-[var(--border-hover)] hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
               {copied ? (
@@ -213,13 +232,13 @@ export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
                         Repository Details
                       </h3>
                       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
-                        {lines.map((line) => {
+                        {lines.map((line, lineIdx) => {
                           const colonIdx = line.indexOf(":");
                           const label = line.slice(0, colonIdx).trim();
                           const value = line.slice(colonIdx + 1).trim();
-                          const isUrl = /^https?:\/\//i.test(value);
+                          const isUrl = /^https:\/\//i.test(value);
                           return (
-                            <div key={label} className="flex flex-col">
+                            <div key={`${label}-${lineIdx}`} className="flex flex-col">
                               <dt className="font-mono text-[11px] text-[var(--ink-muted)]">{label}</dt>
                               <dd className="text-[var(--ink)] break-all">
                                 {isUrl ? (

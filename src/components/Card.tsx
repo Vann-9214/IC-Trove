@@ -54,7 +54,7 @@ export function Card<T extends CardItem>({ card, tabHint, onSelect }: CardProps<
           </h3>
         </div>
 
-        <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-body)] line-clamp-2 flex-1">
+        <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-body)] flex-1">
           {card.description}
         </p>
 

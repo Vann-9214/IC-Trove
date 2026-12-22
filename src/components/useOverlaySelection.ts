@@ -11,6 +11,19 @@ function readItemParamFromWindow(): string | null {
   return raw && raw.trim().length > 0 ? raw.trim() : null;
 }
 
+interface OverlayHistoryState {
+  overlaySlug?: string;
+  overlayDepth?: number;
+}
+
+function readOverlayDepthFromHistory(): number {
+  if (typeof window === "undefined") return 0;
+  const state = window.history.state as OverlayHistoryState | null;
+  return typeof state?.overlayDepth === "number" && state.overlayDepth > 0
+    ? state.overlayDepth
+    : 0;
+}
+
 export function useOverlaySelection<T extends CardItem>(cards: readonly T[]) {
   const searchParams = useSearchParams();
   const initialSlug = searchParams.get("item")?.trim() || null;
@@ -19,7 +32,6 @@ export function useOverlaySelection<T extends CardItem>(cards: readonly T[]) {
   const [dismissedNotFoundSlug, setDismissedNotFoundSlug] = useState<string | null>(null);
 
   const triggerElRef = useRef<HTMLElement | null>(null);
-  const pushedCountRef = useRef(0);
 
   const cardBySlug = useMemo(() => {
     const map = new Map<string, T>();
@@ -40,9 +52,6 @@ export function useOverlaySelection<T extends CardItem>(cards: readonly T[]) {
   useEffect(() => {
     function handlePopState() {
       const slug = readItemParamFromWindow();
-      if (!slug && pushedCountRef.current > 0) {
-        pushedCountRef.current = Math.max(0, pushedCountRef.current - 1);
-      }
       setActiveSlug(slug);
       if (!slug && triggerElRef.current) {
         const el = triggerElRef.current;
@@ -56,19 +65,26 @@ export function useOverlaySelection<T extends CardItem>(cards: readonly T[]) {
   }, []);
 
   const openCard = useCallback((card: T, triggerEl: HTMLElement | null = null) => {
-    triggerElRef.current = triggerEl;
+    if (triggerEl) {
+      triggerElRef.current = triggerEl;
+    }
     setDismissedNotFoundSlug(null);
     setActiveSlug(card.slug);
 
+    const nextDepth = readOverlayDepthFromHistory() + 1;
     const url = new URL(window.location.href);
     url.searchParams.set("item", card.slug);
-    window.history.pushState({ overlaySlug: card.slug }, "", url.toString());
-    pushedCountRef.current += 1;
+    window.history.pushState(
+      { overlaySlug: card.slug, overlayDepth: nextDepth } satisfies OverlayHistoryState,
+      "",
+      url.toString(),
+    );
   }, []);
 
   const closeCard = useCallback(() => {
-    if (pushedCountRef.current > 0) {
-      window.history.back();
+    const depth = readOverlayDepthFromHistory();
+    if (depth > 0) {
+      window.history.go(-depth);
       return;
     }
 

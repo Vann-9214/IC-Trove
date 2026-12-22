@@ -36,6 +36,17 @@ export function ImageGallery({ images, cardSlug }: ImageGalleryProps) {
     if (!hasMultiple) return;
 
     function handleKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const tagName = target?.tagName;
+      if (
+        tagName === "INPUT" ||
+        tagName === "SELECT" ||
+        tagName === "TEXTAREA" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         goPrev();
@@ -69,6 +80,8 @@ export function ImageGallery({ images, cardSlug }: ImageGalleryProps) {
 
   return (
     <div
+      role="region"
+      aria-label="Image gallery"
       className="relative w-full bg-[var(--surface-muted)] border-b border-[var(--border)] select-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}

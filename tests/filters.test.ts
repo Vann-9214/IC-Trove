@@ -4,6 +4,7 @@ import {
   filterAndSortCards,
   getLatestAdditions,
   getSortedTags,
+  normalizeQuery,
   pickRandomCard,
 } from "../src/lib/filters";
 import type { CardItem } from "../src/lib/types";
@@ -40,6 +41,15 @@ const sampleCards: CardItem[] = [
     dateAdded: "2026-03-10",
   },
 ];
+
+describe("normalizeQuery", () => {
+  it("trims whitespace, lowercases, and defaults undefined to empty string", () => {
+    expect(normalizeQuery()).toBe("");
+    expect(normalizeQuery("")).toBe("");
+    expect(normalizeQuery("   \t\n  ")).toBe("");
+    expect(normalizeQuery("  HeLLo WoRLd  ")).toBe("hello world");
+  });
+});
 
 describe("filterAndSortCards", () => {
   it("defaults to newest first without mutating the source array", () => {
@@ -91,6 +101,32 @@ describe("filterAndSortCards", () => {
   it("returns empty array when nothing matches", () => {
     expect(filterAndSortCards(sampleCards, { query: "nonexistent-xyz" })).toEqual([]);
   });
+
+  it("breaks ties on identical dateAdded alphabetically by name for newest and oldest", () => {
+    const tied: CardItem[] = [
+      { ...sampleCards[0], slug: "charlie", name: "Charlie", dateAdded: "2026-05-01" },
+      { ...sampleCards[0], slug: "alpha", name: "alpha", dateAdded: "2026-05-01" },
+      { ...sampleCards[0], slug: "bravo", name: "Bravo", dateAdded: "2026-05-01" },
+    ];
+    expect(filterAndSortCards(tied, { sort: "newest" }).map((c) => c.slug)).toEqual([
+      "alpha",
+      "bravo",
+      "charlie",
+    ]);
+    expect(filterAndSortCards(tied, { sort: "oldest" }).map((c) => c.slug)).toEqual([
+      "alpha",
+      "bravo",
+      "charlie",
+    ]);
+  });
+
+  it("trims whitespace and ignores case on the tag filter", () => {
+    expect(filterAndSortCards(sampleCards, { tag: "  TypeScript  " }).map((c) => c.slug)).toEqual([
+      "alpha-ui",
+      "beta-notes",
+    ]);
+    expect(filterAndSortCards(sampleCards, { tag: "   " })).toHaveLength(3);
+  });
 });
 
 describe("getSortedTags", () => {
@@ -101,6 +137,17 @@ describe("getSortedTags", () => {
       { tag: "typescript", count: 2 },
       { tag: "rust", count: 1 },
       { tag: "ui", count: 1 },
+    ]);
+  });
+
+  it("trims whitespace from tags and ignores empty or whitespace-only tags", () => {
+    const cardsWithDirtyTags: CardItem[] = [
+      { ...sampleCards[0], tags: ["  cli  ", "", "   ", "\t", "rust"] },
+      { ...sampleCards[1], tags: ["cli", "  "] },
+    ];
+    expect(getSortedTags(cardsWithDirtyTags)).toEqual([
+      { tag: "cli", count: 2 },
+      { tag: "rust", count: 1 },
     ]);
   });
 });
@@ -131,10 +178,18 @@ describe("collection overview helpers", () => {
     ]);
   });
 
+  it("returns empty array from getLatestAdditions when limit <= 0 or inputs are empty", () => {
+    expect(getLatestAdditions(sampleCards, [], 0)).toEqual([]);
+    expect(getLatestAdditions(sampleCards, [], -3)).toEqual([]);
+    expect(getLatestAdditions([], [], 5)).toEqual([]);
+  });
+
   it("picks a random card and avoids repeating excludeSlug when possible", () => {
     expect(pickRandomCard([])).toBeNull();
     expect(pickRandomCard([sampleCards[0]], sampleCards[0].slug)?.slug).toBe("zeta-tool");
     const picked = pickRandomCard(sampleCards, "zeta-tool", () => 0);
     expect(picked?.slug).toBe("alpha-ui");
+    expect(pickRandomCard(sampleCards, "does-not-exist", () => 0)?.slug).toBe("zeta-tool");
+    expect(pickRandomCard(sampleCards, null, () => 0.999999)?.slug).toBe("beta-notes");
   });
 });
