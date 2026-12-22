@@ -111,18 +111,41 @@ function updateMetadataBlock(fullDescription: string, repo: StarredRepoPayload["
   return [...parts, metaBlock].join("\n\n");
 }
 
-function buildTags(repo: StarredRepoPayload["repo"]): string[] {
-  const tags: string[] = [];
-  if (repo.language) tags.push(repo.language.toLowerCase());
-  if (Array.isArray(repo.topics)) {
-    for (const topic of repo.topics) {
-      const normalized = topic.toLowerCase().trim();
-      if (normalized && !tags.includes(normalized)) tags.push(normalized);
-      if (tags.length >= 6) break;
+const TAG_RULES: Array<{ tag: string; pattern: RegExp }> = [
+  { tag: "agent-skills", pattern: /\b(skill|skills|claude-code-plugin|claude-code-skill)\b/i },
+  { tag: "mcp", pattern: /\b(mcp|model-context-protocol)\b/i },
+  { tag: "ai-agents", pattern: /\b(agent|agents|agentic|claude-code|codex|multi-?agent|swarm|langchain|langflow)\b/i },
+  { tag: "llm-apis", pattern: /\b(llm|openai|free-?llm|token|fine-?tuning|transformers|inference|openrouter)\b/i },
+  { tag: "ui-design", pattern: /\b(ui|ux|design|css|svg|slides|prototyping|tailwind|frontend)\b/i },
+  { tag: "video-audio", pattern: /\b(video|audio|voice|tts|subtitle|dubbing|sound|sfx|remotion|animation)\b/i },
+  { tag: "gamedev", pattern: /\b(game|gamedev|godot|unity|unreal|sprite|pixel-?art|aseprite)\b/i },
+  { tag: "3d-graphics", pattern: /\b(3d|three\.?js|shader|webgl|diffusion|comfyui|isometric|graphics)\b/i },
+  { tag: "web-data", pattern: /\b(scrape|crawler|crawl|seo|api-?list|public-?apis|web-?search|analytics)\b/i },
+  { tag: "documents", pattern: /\b(pdf|markdown|docx|office|epub|document|converter)\b/i },
+  { tag: "security", pattern: /\b(security|audit|redteam|pentest|reverse-?engineer|vulnerability)\b/i },
+  { tag: "self-hosted", pattern: /\b(self-?host|docker|paas|local-?first)\b/i },
+  { tag: "testing", pattern: /\b(test|testing|qa|emulator|automation|playwright|devtools)\b/i },
+  { tag: "hardware", pattern: /\b(esp32|arduino|gpio|embedded|hardware|iot)\b/i },
+  { tag: "career", pattern: /\b(job-?search|resume|cv|career|interview)\b/i },
+  { tag: "desktop", pattern: /\b(desktop|file-?manager|explorer|finder|macos|windows)\b/i },
+  { tag: "dev-tools", pattern: /\b(cli|terminal|rust|developer|devtools|toolkit|proxy)\b/i },
+];
+
+function buildUnifiedTags(repo: StarredRepoPayload["repo"]): string[] {
+  const haystack = [
+    repo.full_name,
+    repo.description ?? "",
+    ...(Array.isArray(repo.topics) ? repo.topics : []),
+  ].join(" ");
+
+  const matched: string[] = [];
+  for (const rule of TAG_RULES) {
+    if (rule.pattern.test(haystack)) {
+      matched.push(rule.tag);
+      if (matched.length >= 3) break;
     }
   }
-  if (tags.length === 0) tags.push("open-source");
-  return tags;
+  return matched.length > 0 ? matched : ["dev-tools"];
 }
 
 async function downloadRepoOgImage(repoFullName: string, slug: string): Promise<string | null> {
@@ -169,21 +192,15 @@ async function main(): Promise<void> {
 
     const existing = existingBySlug.get(slug);
     if (existing) {
-      const nextDesc = repo.description?.trim() || existing.description;
       const nextFull = updateMetadataBlock(existing.fullDescription, repo, existing.dateAdded);
-      const nextTags = buildTags(repo);
 
       const changed =
-        nextDesc !== existing.description ||
         nextFull !== existing.fullDescription ||
-        JSON.stringify(nextTags) !== JSON.stringify(existing.tags) ||
         repo.html_url !== existing.url;
 
       if (changed) {
         existing.url = repo.html_url;
-        existing.description = nextDesc;
         existing.fullDescription = nextFull;
-        existing.tags = nextTags;
         updatedCount += 1;
       }
       continue;
@@ -206,7 +223,7 @@ async function main(): Promise<void> {
       url: repo.html_url,
       description,
       fullDescription: updateMetadataBlock(description, repo, starredDate),
-      tags: buildTags(repo),
+      tags: buildUnifiedTags(repo),
       images: [
         {
           src: imageSrc,

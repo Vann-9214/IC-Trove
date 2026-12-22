@@ -16,7 +16,7 @@ interface FilterToolbarProps {
   filteredCount: number;
 }
 
-const DEFAULT_VISIBLE_TAGS = 14;
+const DEFAULT_VISIBLE_TAGS = 20;
 
 export function FilterToolbar({
   query,
