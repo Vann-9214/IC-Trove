@@ -1,0 +1,28 @@
+{
+  "heroHeadline": "IC Trove",
+  "heroTagline": "A quiet, curated archive of open source projects and websites worth keeping.",
+  "aboutParagraphs": [
+    "IC Trove is my personal shelf for tools, libraries, agent skills, and websites I find worth revisiting. Everything in the Open Source tab comes directly from repositories I have starred on GitHub.",
+    "It stays intentionally minimal — no ads, no accounts, no algorithmic feed. Just clean cards, notes, and shareable links."
+  ],
+  "avatar": "/images/avatar.svg",
+  "suggestNote": "Know an open source project or website I should check out? Send it over. Thanks for visiting.",
+  "contactLinks": [
+    {
+      "label": "Gmail",
+      "url": "mailto:caneteivan9214@gmail.com",
+      "icon": "mail"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/Vann-9214",
+      "icon": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/ivan-canete/",
+      "icon": "linkedin"
+    }
+  ],
+  "web3formsAccessKey": "ae6c40a1-effd-4151-8950-19f980ce67ef"
+}

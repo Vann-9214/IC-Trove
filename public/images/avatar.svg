@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="IC Trove avatar">
+  <rect width="240" height="240" rx="120" fill="#18181B"/>
+  <rect x="14" y="14" width="212" height="212" rx="106" fill="none" stroke="#3F3F46" stroke-width="2"/>
+  <text x="120" y="138" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="68" font-weight="600" letter-spacing="-2" fill="#FAFAFA">IC</text>
+</svg>
