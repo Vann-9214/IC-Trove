@@ -57,7 +57,7 @@ export default function HomePage() {
       </section>
 
       {/* Mini-feature 3: Collection Overview */}
-      <HomeOverview openSource={openSource} websites={websites} />
+      <HomeOverview openSource={openSource} websites={websites} giscus={site.giscus} />
 
       {/* Mini-feature 4: Suggest a Find */}
       <SuggestForm site={site} />

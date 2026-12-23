@@ -3,11 +3,12 @@
 import { Suspense, useMemo, useState } from "react";
 import { AlertCircle, FolderOpen, X } from "lucide-react";
 import { filterAndSortCards, getSortedTags, type SortOption } from "@/lib/filters";
-import type { CardItem } from "@/lib/types";
+import type { CardItem, GiscusConfig } from "@/lib/types";
 import { Card } from "./Card";
 import { DetailOverlay } from "./DetailOverlay";
 import { FilterToolbar } from "./FilterToolbar";
 import { useOverlaySelection } from "./useOverlaySelection";
+import { usePublicRatings } from "./usePublicRatings";
 
 interface CollectionViewProps {
   title: string;
@@ -15,6 +16,7 @@ interface CollectionViewProps {
   tabLabel: string;
   emptyMessage: string;
   cards: CardItem[];
+  giscus?: GiscusConfig;
 }
 
 function CollectionViewInner({
@@ -23,6 +25,7 @@ function CollectionViewInner({
   tabLabel,
   emptyMessage,
   cards,
+  giscus,
 }: CollectionViewProps) {
   const [query, setQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -30,6 +33,8 @@ function CollectionViewInner({
 
   const { activeCard, notFound, openCard, closeCard, dismissNotFound } =
     useOverlaySelection(cards);
+  const { ratings, userRatings, submittingSlug, errorBySlug, rateCard, clearRating } =
+    usePublicRatings();
 
   const tags = useMemo(() => getSortedTags(cards), [cards]);
   const filteredCards = useMemo(
@@ -110,14 +115,24 @@ function CollectionViewInner({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredCards.map((card) => (
-                <Card key={card.slug} card={card} onSelect={openCard} />
+                <Card
+                  key={card.slug}
+                  card={card}
+                  publicRating={ratings[card.slug]}
+                  userRating={userRatings[card.slug]}
+                  isSubmittingRating={submittingSlug === card.slug}
+                  ratingError={errorBySlug[card.slug]}
+                  onRate={rateCard}
+                  onClearRating={clearRating}
+                  onSelect={openCard}
+                />
               ))}
             </div>
           )}
         </div>
       )}
 
-      <DetailOverlay card={activeCard} tabLabel={tabLabel} onClose={closeCard} />
+      <DetailOverlay card={activeCard} tabLabel={tabLabel} giscus={giscus} onClose={closeCard} />
     </main>
   );
 }

@@ -301,4 +301,104 @@ describe("validateProjectData", () => {
       result.errors.some((e) => e.includes("Non String Tag Card") && e.includes('"tags"')),
     ).toBe(true);
   });
+
+  it("accepts valid optional psDescription", () => {
+    const dir = createFixture({
+      openSource: [
+        {
+          ...validCard,
+          psDescription: "Daily driver for quick file navigation.",
+        },
+      ],
+    });
+    const result = validateProjectData(dir);
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it("rejects empty or non-string psDescription", () => {
+    const dir = createFixture({
+      openSource: [
+        { ...validCard, slug: "empty-ps", name: "Empty PS", psDescription: "   " },
+        { ...validCard, slug: "num-ps", name: "Num PS", psDescription: 123 },
+      ],
+    });
+    const result = validateProjectData(dir);
+    expect(result.errors.some((e) => e.includes("Empty PS") && e.includes('"psDescription"'))).toBe(true);
+    expect(result.errors.some((e) => e.includes("Num PS") && e.includes('"psDescription"'))).toBe(true);
+  });
+
+  it("validates optional giscus config in site.json", () => {
+    const configuredDir = createFixture({
+      site: {
+        heroHeadline: "IC Trove",
+        heroTagline: "Curated finds.",
+        aboutParagraphs: ["About paragraph."],
+        avatar: "/images/avatar.svg",
+        suggestNote: "Send suggestions.",
+        contactLinks: [{ label: "Email", url: "mailto:owner@example.com" }],
+        web3formsAccessKey: "test-key",
+        giscus: {
+          repo: "Vann-9214/IC-Trove",
+          repoId: "R_kgDOExample",
+          category: "General",
+          categoryId: "DIC_kwDOExample",
+          reactionsEnabled: true,
+          inputPosition: "top",
+          lang: "en",
+        },
+      },
+    });
+    expect(validateProjectData(configuredDir)).toEqual({ errors: [], warnings: [] });
+
+    const unconfiguredDir = createFixture({
+      site: {
+        heroHeadline: "IC Trove",
+        heroTagline: "Curated finds.",
+        aboutParagraphs: ["About paragraph."],
+        avatar: "/images/avatar.svg",
+        suggestNote: "Send suggestions.",
+        contactLinks: [{ label: "Email", url: "mailto:owner@example.com" }],
+        web3formsAccessKey: "test-key",
+        giscus: {
+          repo: "Vann-9214/IC-Trove",
+          repoId: "",
+          category: "General",
+          categoryId: "",
+        },
+      },
+    });
+    const unconfiguredResult = validateProjectData(unconfiguredDir);
+    expect(unconfiguredResult.errors).toEqual([]);
+    expect(unconfiguredResult.warnings.length).toBe(1);
+    expect(unconfiguredResult.warnings[0]).toContain("giscus");
+
+    const invalidDir = createFixture({
+      site: {
+        heroHeadline: "IC Trove",
+        heroTagline: "Curated finds.",
+        aboutParagraphs: ["About paragraph."],
+        avatar: "/images/avatar.svg",
+        suggestNote: "Send suggestions.",
+        contactLinks: [{ label: "Email", url: "mailto:owner@example.com" }],
+        web3formsAccessKey: "test-key",
+        giscus: {
+          repo: "not-a-repo",
+          repoId: "R_only",
+          category: "",
+          categoryId: "",
+          reactionsEnabled: "yes",
+          inputPosition: "middle",
+          lang: "",
+        },
+      },
+    });
+    const invalidResult = validateProjectData(invalidDir);
+    expect(invalidResult.errors.some((e) => e.includes('invalid "repo"'))).toBe(true);
+    expect(invalidResult.errors.some((e) => e.includes('missing or empty "category"'))).toBe(true);
+    expect(invalidResult.errors.some((e) => e.includes('both "repoId" and "categoryId"'))).toBe(true);
+    expect(invalidResult.errors.some((e) => e.includes('"reactionsEnabled"'))).toBe(true);
+    expect(invalidResult.errors.some((e) => e.includes('"inputPosition"'))).toBe(true);
+    expect(invalidResult.errors.some((e) => e.includes('"lang"'))).toBe(true);
+  });
 });

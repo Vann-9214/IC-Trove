@@ -190,7 +190,7 @@ async function fetchAllStarredRepos(): Promise<StarredRepoPayload[]> {
   return all;
 }
 
-function updateMetadataBlock(fullDescription: string, repo: StarredRepoPayload["repo"], dateAdded: string): string {
+function updateMetadataBlock(fullDescription: string, repo: StarredRepoPayload["repo"]): string {
   const metaLines = [
     `Repository: ${repo.full_name}`,
     `GitHub stars: ${Number(repo.stargazers_count || 0).toLocaleString("en-US")}`,
@@ -208,7 +208,6 @@ function updateMetadataBlock(fullDescription: string, repo: StarredRepoPayload["
   if (homepage) {
     metaLines.push(`Homepage: ${homepage}`);
   }
-  metaLines.push(`Starred on: ${dateAdded}`);
   const metaBlock = metaLines.join("\n");
 
   const parts = fullDescription.split(/\n\n+/);
@@ -345,7 +344,7 @@ async function main(): Promise<void> {
 
     const existing = existingBySlug.get(slug) ?? existingByUrl.get(repo.html_url);
     if (existing) {
-      const nextFull = updateMetadataBlock(existing.fullDescription, repo, existing.dateAdded);
+      const nextFull = updateMetadataBlock(existing.fullDescription, repo);
 
       const changed =
         nextFull !== existing.fullDescription ||
@@ -383,7 +382,7 @@ async function main(): Promise<void> {
       name: repo.full_name,
       url: repo.html_url,
       description,
-      fullDescription: updateMetadataBlock(description, repo, starredDate),
+      fullDescription: updateMetadataBlock(description, repo),
       tags: buildUnifiedTags(repo),
       images: [
         {

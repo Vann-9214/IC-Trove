@@ -36,6 +36,9 @@ export function isValidUrl(value: string, allowMailto = false): boolean {
   }
 }
 
+const GISCUS_REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const GIST_ID_RE = /^[a-f0-9]{20,64}$/i;
+
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
@@ -156,6 +159,13 @@ export function validateProjectData(rootDir: string): ValidationResult {
       if (!isNonEmptyString(s.web3formsAccessKey)) {
         errors.push(`${siteFile}: missing or empty field "web3formsAccessKey".`);
       }
+      if (s.ratingsGistId !== undefined) {
+        if (!isNonEmptyString(s.ratingsGistId) || !GIST_ID_RE.test(s.ratingsGistId.trim())) {
+          errors.push(
+            `${siteFile}: invalid "ratingsGistId" ("${String(s.ratingsGistId)}"). Expected a GitHub Gist hex ID.`,
+          );
+        }
+      }
       if (!Array.isArray(s.contactLinks) || s.contactLinks.length === 0) {
         errors.push(`${siteFile}: "contactLinks" must be a non-empty array.`);
       } else {
@@ -174,6 +184,53 @@ export function validateProjectData(rootDir: string): ValidationResult {
             );
           }
         });
+      }
+      if (s.giscus !== undefined) {
+        if (!s.giscus || typeof s.giscus !== "object" || Array.isArray(s.giscus)) {
+          errors.push(`${siteFile}: "giscus" must be an object.`);
+        } else {
+          const g = s.giscus as Record<string, unknown>;
+          if (!isNonEmptyString(g.repo) || !GISCUS_REPO_RE.test(g.repo.trim())) {
+            errors.push(
+              `${siteFile} giscus: invalid "repo" ("${String(g.repo ?? "")}"). Expected "owner/repo".`,
+            );
+          }
+          if (!isNonEmptyString(g.category)) {
+            errors.push(`${siteFile} giscus: missing or empty "category".`);
+          }
+          if (typeof g.repoId !== "string") {
+            errors.push(`${siteFile} giscus: "repoId" must be a string.`);
+          }
+          if (typeof g.categoryId !== "string") {
+            errors.push(`${siteFile} giscus: "categoryId" must be a string.`);
+          }
+          if (typeof g.repoId === "string" && typeof g.categoryId === "string") {
+            const hasRepoId = g.repoId.trim().length > 0;
+            const hasCategoryId = g.categoryId.trim().length > 0;
+            if (hasRepoId !== hasCategoryId) {
+              errors.push(
+                `${siteFile} giscus: both "repoId" and "categoryId" must be set together.`,
+              );
+            } else if (!hasRepoId && !hasCategoryId) {
+              warnings.push(
+                `Warning: ${siteFile} giscus is missing "repoId" and "categoryId"; community comments are disabled until configured via https://giscus.app.`,
+              );
+            }
+          }
+          if (g.reactionsEnabled !== undefined && typeof g.reactionsEnabled !== "boolean") {
+            errors.push(`${siteFile} giscus: "reactionsEnabled" must be a boolean.`);
+          }
+          if (
+            g.inputPosition !== undefined &&
+            g.inputPosition !== "top" &&
+            g.inputPosition !== "bottom"
+          ) {
+            errors.push(`${siteFile} giscus: "inputPosition" must be "top" or "bottom".`);
+          }
+          if (g.lang !== undefined && !isNonEmptyString(g.lang)) {
+            errors.push(`${siteFile} giscus: "lang" must be a non-empty string.`);
+          }
+        }
       }
     }
   }
@@ -239,6 +296,9 @@ export function validateProjectData(rootDir: string): ValidationResult {
         errors.push(
           `${label}: invalid "dateAdded" ("${String(card.dateAdded ?? "")}"). Expected real YYYY-MM-DD date.`,
         );
+      }
+      if (card.psDescription !== undefined && !isNonEmptyString(card.psDescription)) {
+        errors.push(`${label}: "psDescription" must be a non-empty string when provided.`);
       }
       if (!Array.isArray(card.images) || card.images.length === 0) {
         errors.push(`${label}: "images" must be a non-empty array.`);

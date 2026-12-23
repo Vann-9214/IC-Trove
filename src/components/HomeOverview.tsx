@@ -3,17 +3,19 @@
 import { Suspense, useMemo, useRef } from "react";
 import { AlertCircle, Shuffle, X } from "lucide-react";
 import { buildCountsLine, getLatestAdditions, pickRandomCard } from "@/lib/filters";
-import type { CardItem, CardWithSource } from "@/lib/types";
+import type { CardItem, CardWithSource, GiscusConfig } from "@/lib/types";
 import { Card } from "./Card";
 import { DetailOverlay } from "./DetailOverlay";
 import { useOverlaySelection } from "./useOverlaySelection";
+import { usePublicRatings } from "./usePublicRatings";
 
 interface HomeOverviewProps {
   openSource: CardItem[];
   websites: CardItem[];
+  giscus?: GiscusConfig;
 }
 
-function HomeOverviewInner({ openSource, websites }: HomeOverviewProps) {
+function HomeOverviewInner({ openSource, websites, giscus }: HomeOverviewProps) {
   const allCards: CardWithSource[] = useMemo(
     () => [
       ...openSource.map((card) => ({
@@ -32,6 +34,8 @@ function HomeOverviewInner({ openSource, websites }: HomeOverviewProps) {
 
   const { activeCard, notFound, openCard, closeCard, dismissNotFound } =
     useOverlaySelection(allCards);
+  const { ratings, userRatings, submittingSlug, errorBySlug, rateCard, clearRating } =
+    usePublicRatings();
 
   const surpriseButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastSurpriseSlugRef = useRef<string | null>(null);
@@ -123,7 +127,17 @@ function HomeOverviewInner({ openSource, websites }: HomeOverviewProps) {
       <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {latest.map((card, idx) => (
           <div key={card.slug} className={idx >= 3 ? "hidden md:block" : undefined}>
-            <Card card={card} tabHint={card.tabLabel} onSelect={openCard} />
+            <Card
+              card={card}
+              tabHint={card.tabLabel}
+              publicRating={ratings[card.slug]}
+              userRating={userRatings[card.slug]}
+              isSubmittingRating={submittingSlug === card.slug}
+              ratingError={errorBySlug[card.slug]}
+              onRate={rateCard}
+              onClearRating={clearRating}
+              onSelect={openCard}
+            />
           </div>
         ))}
       </div>
@@ -131,6 +145,7 @@ function HomeOverviewInner({ openSource, websites }: HomeOverviewProps) {
       <DetailOverlay
         card={activeCard}
         tabLabel={activeCard?.tabLabel}
+        giscus={giscus}
         onClose={closeCard}
       />
     </section>

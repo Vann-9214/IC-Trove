@@ -12,6 +12,17 @@ export interface CardItem {
   tags: string[];
   images: CardImage[];
   dateAdded: string;
+  psDescription?: string;
+}
+
+export interface GiscusConfig {
+  repo: string;
+  repoId: string;
+  category: string;
+  categoryId: string;
+  reactionsEnabled?: boolean;
+  inputPosition?: "top" | "bottom";
+  lang?: string;
 }
 
 export interface ContactLink {
@@ -28,7 +39,16 @@ export interface SiteContent {
   suggestNote: string;
   contactLinks: ContactLink[];
   web3formsAccessKey: string;
+  ratingsGistId?: string;
+  giscus?: GiscusConfig;
 }
+
+export interface PublicRatingSummary {
+  average: number;
+  count: number;
+}
+
+export type PublicRatingsMap = Record<string, PublicRatingSummary>;
 
 export type CollectionTabId = "open-source" | "websites";
 

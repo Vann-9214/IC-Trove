@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CollectionView } from "@/components/CollectionView";
-import { getWebsiteCards } from "@/lib/data";
+import { getSiteContent, getWebsiteCards } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Websites",
@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 export default function WebsitesPage() {
   const cards = getWebsiteCards();
+  const site = getSiteContent();
 
   return (
     <CollectionView
@@ -17,6 +18,7 @@ export default function WebsitesPage() {
       tabLabel="Websites"
       emptyMessage="Websites added to data/websites.json will appear here once you add them."
       cards={cards}
+      giscus={site.giscus}
     />
   );
 }

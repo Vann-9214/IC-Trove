@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CollectionView } from "@/components/CollectionView";
-import { getOpenSourceCards } from "@/lib/data";
+import { getOpenSourceCards, getSiteContent } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Open Source",
@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 export default function OpenSourcePage() {
   const cards = getOpenSourceCards();
+  const site = getSiteContent();
 
   return (
     <CollectionView
@@ -17,6 +18,7 @@ export default function OpenSourcePage() {
       tabLabel="Open Source"
       emptyMessage="Open source projects added to data/open-source.json will appear here."
       cards={cards}
+      giscus={site.giscus}
     />
   );
 }

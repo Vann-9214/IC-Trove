@@ -24,5 +24,15 @@
       "icon": "linkedin"
     }
   ],
-  "web3formsAccessKey": "ae6c40a1-effd-4151-8950-19f980ce67ef"
+  "web3formsAccessKey": "ae6c40a1-effd-4151-8950-19f980ce67ef",
+  "ratingsGistId": "3823aaa874cf15c933d2d2e26a2ae52a",
+  "giscus": {
+    "repo": "Vann-9214/IC-Trove",
+    "repoId": "R_kgDOVf9wTg",
+    "category": "General",
+    "categoryId": "DIC_kwDOVf9wTs4DOK43",
+    "reactionsEnabled": false,
+    "inputPosition": "top",
+    "lang": "en"
+  }
 }

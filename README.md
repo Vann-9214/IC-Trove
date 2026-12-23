@@ -4,13 +4,15 @@ A clean, minimal personal curation website for open source projects (sourced fro
 
 ## Stack
 
-- **Next.js (App Router)** with `output: "export"` (static HTML/CSS/JS)
+- **Next.js (App Router)** with statically prerendered pages + lightweight `/api/ratings` Route Handler
 - **TypeScript** & **Tailwind CSS** (archival minimal light theme)
 - **JSON data files** in `data/` + static images in `public/images/`
 - **Build-time validation** (`scripts/validate-data.ts`, runs automatically on `prebuild`)
-- **Vitest** unit tests for search, tag filtering, sorting, and data validation
+- **Vitest** unit tests for search, tag filtering, sorting, ratings, and data validation
 - **Web3Forms** for the "Suggest a Find" form
-- **Vercel** static hosting
+- **GitHub Gist** (`ic-trove-ratings.json`) for zero-database public 1–5 star ratings
+- **Giscus** (GitHub Discussions) for zero-database comments (reactions disabled, inside the overlay's Comments tab)
+- **Vercel** hosting
 
 ## Local Development
 
@@ -35,6 +37,11 @@ Before publishing, update `data/site.json` with:
 1. Your real `mailto:` address (and any additional contact links such as LinkedIn).
 2. Your free public Web3Forms access key (`web3formsAccessKey` — get one at [web3forms.com](https://web3forms.com)).
 3. Optional custom avatar image in `public/images/` (replacing `/images/avatar.svg`).
+4. **Giscus** comments (backed by GitHub Discussions, reactions disabled):
+   - Configured in `data/site.json` (`giscus.repo`, `repoId`, `category`, `categoryId`) and shown inside the **Comments** tab of each card's detail popup.
+5. **Public 1–5 Star Ratings** (backed by GitHub Gist — no database):
+   - Stored in secret Gist `ic-trove-ratings.json` (`ratingsGistId` in `data/site.json`).
+   - For production writes on Vercel (and optional live Gist writes locally), create a GitHub token with **only** the `gist` scope (`https://github.com/settings/tokens/new?scopes=gist&description=IC-Trove-Ratings`) and add `GITHUB_GIST_TOKEN` to Vercel Environment Variables (and `.env.local` locally). Without `GITHUB_GIST_TOKEN`, local dev falls back to `.next/ic-trove-ratings-dev.json`.
 
 ## Add a New Card (4-Step Owner Flow)
 
@@ -52,9 +59,12 @@ Before publishing, update `data/site.json` with:
      "images": [
        { "src": "/images/my-new-find-1.png", "alt": "Homepage screenshot" }
      ],
-     "dateAdded": "2026-12-22"
+     "dateAdded": "2026-12-22",
+     "psDescription": "Optional personal note, caveat, or quick tip shown in the detail overlay."
    }
    ```
+
+   (`psDescription` is an optional non-empty string and is preserved automatically by `npm run sync-stars`.)
 
 3. **Build Check:** Run `npm run validate` (or `npm run build`). The build fails with a clear error on invalid JSON, missing required fields, duplicate slugs across both files, invalid `YYYY-MM-DD` dates, empty image arrays, or missing image files.
 4. **Redeploy:** Commit the updated JSON file and images, and push to `main`. Vercel automatically validates, builds, and publishes the updated site (keeping the previous deploy live if validation fails).

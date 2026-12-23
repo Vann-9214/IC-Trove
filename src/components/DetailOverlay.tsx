@@ -1,13 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Calendar, Check, Link2, X } from "lucide-react";
-import type { CardItem } from "@/lib/types";
+import { ArrowUpRight, Calendar, Check, FileText, Link2, MessageSquare, X } from "lucide-react";
+import { isGiscusConfigured } from "@/lib/giscus";
+import type { CardItem, GiscusConfig } from "@/lib/types";
+import { GiscusComments } from "./GiscusComments";
 import { ImageGallery } from "./ImageGallery";
+
+type DetailTab = "details" | "comments";
 
 interface DetailOverlayProps {
   card: CardItem | null;
   tabLabel?: string;
+  giscus?: GiscusConfig;
   onClose: () => void;
 }
 
@@ -23,11 +28,14 @@ function formatDate(isoDate: string): string {
   });
 }
 
-export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
+export function DetailOverlay({ card, tabLabel, giscus, onClose }: DetailOverlayProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<DetailTab>("details");
+
+  const commentsEnabled = isGiscusConfigured(giscus);
 
   useEffect(() => {
     if (!card) return;
@@ -36,6 +44,7 @@ export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
       copyTimeoutRef.current = null;
     }
     setCopied(false);
+    setActiveTab("details");
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -54,7 +63,7 @@ export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
 
       if (e.key === "Tab" && panelRef.current) {
         const focusables = panelRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+          'a[href], button:not([disabled]), textarea, input, select, iframe, [tabindex]:not([tabindex="-1"])',
         );
         if (focusables.length === 0) return;
 
@@ -171,24 +180,89 @@ export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
           </div>
         </div>
 
+        {/* Tab bar inside overlay (Details | Comments) */}
+        {commentsEnabled && (
+          <div
+            role="tablist"
+            aria-label="Card sections"
+            className="flex items-center gap-1 border-b border-[var(--border)] bg-[var(--bg)] px-4 sm:px-6"
+          >
+            <button
+              type="button"
+              role="tab"
+              id="detail-tab-details"
+              aria-selected={activeTab === "details"}
+              aria-controls="detail-panel-details"
+              onClick={() => setActiveTab("details")}
+              className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                activeTab === "details"
+                  ? "border-[var(--ink)] text-[var(--ink)]"
+                  : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              }`}
+            >
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Details</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="detail-tab-comments"
+              aria-selected={activeTab === "comments"}
+              aria-controls="detail-panel-comments"
+              onClick={() => setActiveTab("comments")}
+              className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                activeTab === "comments"
+                  ? "border-[var(--ink)] text-[var(--ink)]"
+                  : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              }`}
+            >
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Comments</span>
+            </button>
+          </div>
+        )}
+
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto">
-          <ImageGallery images={card.images} cardSlug={card.slug} />
-
-          <div className="p-6 sm:p-8">
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-              <div className="min-w-0">
+          {activeTab === "comments" && commentsEnabled && giscus ? (
+            <div
+              role="tabpanel"
+              id="detail-panel-comments"
+              aria-labelledby="detail-tab-comments"
+              className="p-6 sm:p-8"
+            >
+              <div className="mb-5">
                 <h2
                   id="detail-overlay-title"
-                  className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--ink)] break-words"
+                  className="text-lg sm:text-xl font-semibold tracking-tight text-[var(--ink)] break-words"
                 >
                   {card.name}
                 </h2>
-                <div className="mt-2 flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)]">
-                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Added {formatDate(card.dateAdded)}</span>
-                </div>
               </div>
+              <GiscusComments key={card.slug} config={giscus} cardSlug={card.slug} />
+            </div>
+          ) : (
+            <div
+              role={commentsEnabled ? "tabpanel" : undefined}
+              id={commentsEnabled ? "detail-panel-details" : undefined}
+              aria-labelledby={commentsEnabled ? "detail-tab-details" : undefined}
+            >
+              <ImageGallery images={card.images} cardSlug={card.slug} />
+
+              <div className="p-6 sm:p-8">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                  <div className="min-w-0">
+                    <h2
+                      id="detail-overlay-title"
+                      className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--ink)] break-words"
+                    >
+                      {card.name}
+                    </h2>
+                    <div className="mt-2 flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)]">
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Added {formatDate(card.dateAdded)}</span>
+                    </div>
+                  </div>
 
               <a
                 href={card.url}
@@ -301,7 +375,23 @@ export function DetailOverlay({ card, tabLabel, onClose }: DetailOverlayProps) {
                 );
               })}
             </div>
-          </div>
+
+                {card.psDescription && (
+                  <aside
+                    aria-label="Owner note"
+                    className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 sm:p-5"
+                  >
+                    <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)] mb-2">
+                      P.S. — Owner Note
+                    </p>
+                    <p className="whitespace-pre-line break-words text-[14.5px] leading-relaxed text-[var(--ink-body)]">
+                      {card.psDescription}
+                    </p>
+                  </aside>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
