@@ -140,9 +140,6 @@ export function DetailOverlay({ card, tabLabel, giscus, onClose }: DetailOverlay
                 {tabLabel}
               </span>
             )}
-            <span className="font-mono text-xs text-[var(--ink-muted)] truncate">
-              ?item={card.slug}
-            </span>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -295,15 +292,17 @@ export function DetailOverlay({ card, tabLabel, giscus, onClose }: DetailOverlay
                   .map((l) => l.trim())
                   .filter(Boolean);
 
-                // Repository snapshot metadata card
-                if (lines[0]?.startsWith("Repository: ") && lines.every((l) => l.includes(": "))) {
+                // Repository or Website snapshot metadata card
+                const isRepoMeta = lines[0]?.startsWith("Repository: ");
+                const isWebsiteMeta = lines[0]?.startsWith("Website: ");
+                if ((isRepoMeta || isWebsiteMeta) && lines.every((l) => l.includes(": "))) {
                   return (
                     <div
                       key={idx}
                       className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 sm:p-5"
                     >
                       <h3 className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-3">
-                        Repository Details
+                        {isRepoMeta ? "Repository Details" : "Website Details"}
                       </h3>
                       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
                         {lines.map((line, lineIdx) => {

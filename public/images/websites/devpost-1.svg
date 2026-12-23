@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Devpost — The home for hackathons">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b2533"/>
+      <stop offset="100%" stop-color="#003e54"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g transform="translate(140, 215)">
+    <polygon points="55,0 165,0 220,95 165,190 55,190 0,95" fill="#00a8c5"/>
+    <path d="M72,44 H116 C148,44 166,64 166,95 C166,126 148,146 116,146 H72 Z M98,68 V122 H114 C132,122 140,111 140,95 C140,79 132,68 114,68 Z" fill="#ffffff"/>
+  </g>
+  <text x="410" y="302" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="88" font-weight="700" fill="#ffffff" letter-spacing="-2">Devpost</text>
+  <text x="412" y="362" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="32" font-weight="400" fill="#9bd6e3">The home for hackathons</text>
+  <text x="412" y="420" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" fill="#63a8b8">devpost.com</text>
+</svg>

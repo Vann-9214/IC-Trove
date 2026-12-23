@@ -1,1 +1,211 @@
-[]
+[
+  {
+    "slug": "webgl-fluid-simulation",
+    "name": "WebGL Fluid Simulation",
+    "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+    "description": "Interactive GPU-accelerated fluid dynamics playground running right in your browser.",
+    "fullDescription": "WebGL Fluid Simulation by Pavel Dobryakov (PavelDoGreat) is an interactive, real-time Navier-Stokes fluid dynamics simulation running entirely in the browser via WebGL fragment shaders.\n\nBased on GPU Gems fluid simulation techniques, it renders silky 60 FPS colored dye and velocity fields that react immediately to mouse drags on desktop or multi-touch gestures on phones and tablets — making it a classic creative coding reference, shader demo, and interactive sandbox.\n\nKey Features:\n• GPU-Accelerated Navier-Stokes Solver: Computes advection, pressure projection, curl, and vorticity directly in WebGL shaders for smooth real-time performance.\n• Desktop & Multi-Touch Support: Works out of the box in modern mobile and desktop browsers with full multi-finger interaction and zero plugins.\n• Live Physics Controls: Built-in dat.GUI panel to tweak simulation resolution, dye resolution, density dissipation, velocity diffusion, pressure iterations, vorticity curl, and splat radius/force.\n• Visual Effects & Shading: Toggle real-time bloom (iterations, resolution, intensity, threshold), sunrays volumetric glow, shading, transparent/custom background color, and dynamic color cycling.\n• Capture & Instant Reset: Trigger random color splats on demand, pause simulation frames, or capture clean PNG screenshots of generated fluid artwork.\n• Open Source Reference: MIT-licensed JavaScript/WebGL codebase hosted on GitHub for learning shader-based physics.\n\nWebsite: https://paveldogreat.github.io/WebGL-Fluid-Simulation/\nCategory: Interactive Graphics & Shaders\nPricing: Free (MIT Open Source)\nAccount Required: No\nPlatform: Web (Desktop & Mobile)\nSource: https://github.com/PavelDoGreat/WebGL-Fluid-Simulation",
+    "tags": [
+      "3d-graphics",
+      "creative",
+      "interactive"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/webgl-fluid-simulation-1.png",
+        "alt": "WebGL Fluid Simulation swirling colorful fluid preview"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "kaggle",
+    "name": "Kaggle",
+    "url": "https://www.kaggle.com/",
+    "description": "The world's AI and data science platform for datasets, notebooks, models, and competitions.",
+    "fullDescription": "Kaggle is the world's largest AI and data science proving ground, bringing together millions of builders, researchers, and labs to discover what actually works in machine learning through real datasets, reproducible notebooks, model benchmarks, and competitions.\n\nWhether you need clean training data, free cloud GPU compute to prototype a model, pretrained weights, or practical ML micro-courses, Kaggle combines the full experimentation workflow in one browser workspace.\n\nKey Features:\n• Open Datasets Catalog: Search, preview, and download hundreds of thousands of community-curated datasets across tabular, vision, audio, NLP, and multimodal domains.\n• Cloud Notebooks with Free Compute: Run Python and R Jupyter notebooks directly in the browser with weekly free GPU/TPU quotas and reproducible versioned outputs.\n• Kaggle Models Hub: Access and attach pretrained open-weight models (PyTorch, TensorFlow, JAX, Keras, Transformers) directly inside notebooks.\n• AI Competitions & Benchmarks: Compete on real-world prediction, LLM, and agentic tasks with public/private leaderboards, prize pools, and winning solution write-ups.\n• Hands-On Micro-Courses: Free interactive courses covering Python, Pandas, Intro to ML, Deep Learning, Computer Vision, SQL, and Feature Engineering.\n• Community Discussions & Progression: Active forums, reproducible code sharing, and tier progression from Contributor to Grandmaster.\n\nWebsite: https://www.kaggle.com/\nCategory: AI, Machine Learning & Data Science\nPricing: Free (with generous cloud GPU/TPU quotas)\nAccount Required: Optional for browsing; Free account for notebooks & downloads\nPlatform: Web & Kaggle CLI / API",
+    "tags": [
+      "ai-tools",
+      "data-science",
+      "learning"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/kaggle-1.png",
+        "alt": "Kaggle wordmark preview"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "devpost",
+    "name": "Devpost",
+    "url": "https://devpost.com/",
+    "description": "The home for online and in-person hackathons, project showcases, and developer prizes.",
+    "fullDescription": "Devpost is the central hub for discovering global hackathons, forming developer teams, submitting software prototypes, and exploring a massive public archive of past hackathon projects and winning builds.\n\nIt serves both as an event discovery directory for builders looking to ship under a deadline and as a searchable portfolio of real-world project write-ups, architecture breakdowns, demos, and tech stacks.\n\nKey Features:\n• Global Hackathon Directory: Filter upcoming online and in-person hackathons by theme (AI, Web, Mobile, Hardware, Gaming, Open Source), skill level, deadline, and prize pool.\n• Winning Project Showcase: Browse tens of thousands of completed hackathon submissions with live demos, demo videos, GitHub links, and \"How we built it\" technical breakdowns.\n• Team Matching & Registration: Register solo or find teammates with complementary skills directly inside each hackathon's participant tab.\n• Structured Project Submissions: Built-in submission flow for project descriptions, screenshots, repositories, and sponsor prize track selection.\n• Developer Portfolio Profiles: Automatically aggregates every hackathon you've joined, projects you've shipped, likes, and awards won.\n\nWebsite: https://devpost.com/\nCategory: Hackathons & Developer Showcase\nPricing: Free for participants\nAccount Required: Optional for browsing; Free account to join & submit\nPlatform: Web",
+    "tags": [
+      "hackathons",
+      "dev-tools",
+      "community"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/devpost-1.svg",
+        "alt": "Devpost — The home for hackathons"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "getlayers-ai",
+    "name": "GetLayers AI",
+    "url": "https://www.getlayers.ai/",
+    "description": "AI-native library of cinematic web templates, 3D WebGL scenes, and shader backgrounds.",
+    "fullDescription": "GetLayers AI is an AI-native design and template library built for founders, designers, and developers using coding assistants like Claude, Cursor, or v0 who want websites that look genuinely crafted instead of generic AI boilerplate.\n\nEvery template, section, 3D WebGL scene, and shader background is engineered for real-world performance and structured so you can copy a single prompt, pull it directly via MCP, or download full-stack Next.js source code complete with an AI agent harness.\n\nKey Features:\n• Weekly Cinematic Templates: Full multi-screen templates across E-commerce, Agency/Studio, Portfolio, SaaS, Fintech, Media, Hospitality, Health, and AI/Tech — each with tailored desktop, tablet, and mobile layouts.\n• 3D WebGL Scenes & Shader Backgrounds: Ready-to-drop 3D particle forms, holographic cloth, voice-reactive orbs, custom cursors, text animations, dithered generative art, glass refraction, and liquid gradients.\n• One-Prompt Copy & MCP Server: Copy any asset as a structured AI prompt or connect GetLayers directly to your coding agent via Model Context Protocol (MCP) and Figma workflows.\n• Performance & SEO Built In: Templates target high Google PageSpeed scores (98 mobile / 100 desktop / 100 accessibility) with out-of-the-box sitemap.xml, robots.txt, JSON-LD schema, Open Graph, Twitter cards, and semantic HTML.\n• Full-Stack Next.js + Agent Orchestration: Downloads include real Next.js source code preconfigured with `.claude/` agent rules, hooks, and 16 specialized skills (load/3D optimization, mobile QA, SEO audit, schema markup, ship checks, and more).\n\nWebsite: https://www.getlayers.ai/\nCategory: AI Web Templates & Design System Library\nPricing: Freemium / Paid Unlimited Access\nAccount Required: Yes (for full library & downloads)\nPlatform: Web, MCP & Next.js",
+    "tags": [
+      "ui-design",
+      "ai-tools",
+      "3d-graphics"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/getlayers-ai-1.png",
+        "alt": "GetLayers AI library preview"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "prompt-motion",
+    "name": "Prompt Motion",
+    "url": "https://promptmotion.org/",
+    "description": "Curated gallery of AI motion design showreels, UI animations, and copyable prompts.",
+    "fullDescription": "Prompt Motion is a curated showcase and prompt library dedicated to code-driven AI motion design — especially motion graphics, product launch films, UI animations, and explainers generated with Claude Opus.\n\nRather than just watching finished clips, every video in the gallery opens to reveal the exact prompt or reusable workflow skill used to produce it, with attribution linking back to the creator's original post.\n\nKey Features:\n• Curated AI Motion Gallery: Browse high-craft showreels, product launch promos, animated explainers, UI motion demos, 3D scenes, pixel art sequences, interactive art, and music visuals.\n• Filter by Prompt, Skill, or Category: Narrow entries across Motion graphics, Product launch, Explainers, 3D scenes, UI motion, Art, Games, Interactive, and Music — or search directly by keyword.\n• Copyable Prompts & Reusable Workflows: Open any video entry to copy the exact generation prompt or reusable agent skill to remix for your own product or story.\n• Creator Attribution & Community Submissions: Every entry credits and links back to the original creator's post, with open submission for new community pieces.\n• Optional Email Digest: Subscribe for lightweight notifications whenever new motion examples and prompts are added to the library.\n\nWebsite: https://promptmotion.org/\nCategory: AI Motion Design & Prompt Gallery\nPricing: Free\nAccount Required: No\nPlatform: Web",
+    "tags": [
+      "motion-design",
+      "ai-tools",
+      "ui-design"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/prompt-motion-1.webp",
+        "alt": "Prompt Motion AI motion design gallery preview"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "artcraft",
+    "name": "ArtCraft — Crafting Apps",
+    "url": "https://getartcraft.com/",
+    "description": "Suite of 18 free, open-source native creative and productivity desktop apps built in Rust.",
+    "fullDescription": "ArtCraft builds Crafting Apps — an ambitious suite of eighteen native, free, and open-source desktop applications written in pure Rust as subscription-free alternatives to proprietary creative and productivity ecosystems.\n\nAll apps run natively across macOS, Windows, and Linux and can be installed and kept up to date from the unified ArtCraft Launcher. Alongside the open-source desktop suite, ArtCraft also offers ArtCraft Studio for generative AI image and video creation.\n\nIncluded Crafting Apps:\n• Graphics & Photography: PhotoCraft (photo editing), VectorCraft (vector illustration), LightCraft (RAW photo developing & library management), DesignCraft (page layout), and FigCraft (interface design).\n• Video, Motion & 3D: FilmCraft (non-linear video editor), EffectCraft (motion graphics & VFX), AniCraft (2D animation), TextureCraft (3D texture painting), and MaterialCraft (procedural materials).\n• Audio, Documents & Technical: SoundCraft (audio editing & DAW), PdfCraft (PDF workbench), WordCraft (word processing), DeckCraft (slide presentations), GridCraft (spreadsheets), CADCraft (CAD & drafting), StencilCraft (laser/vinyl/blade cut prep), and Craft Anything (agent-assisted inspection & building).\n\nKey Features:\n• 100% Open Source & Subscription-Free: Source code available on GitHub with no recurring subscription lock-in.\n• Native Pure-Rust Performance: Built from scratch in Rust for fast local execution on macOS, Windows, and Linux.\n• Unified ArtCraft Launcher: One lightweight installer to browse, install, launch, and auto-update all 18 apps.\n• Companion AI Workspace: Optional ArtCraft Studio for generating AI images, video clips, and 3D scenes.\n\nWebsite: https://getartcraft.com/\nCategory: Open-Source Creative & Productivity Suite\nPricing: Free (Open Source Desktop Apps)\nAccount Required: No (for Crafting Apps)\nPlatform: macOS, Windows & Linux",
+    "tags": [
+      "creative",
+      "open-source",
+      "desktop"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/artcraft-1.png",
+        "alt": "ArtCraft open-source creative tools preview"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "trace-moe",
+    "name": "trace.moe",
+    "url": "https://trace.moe/",
+    "description": "Anime scene search engine that identifies the exact anime, episode, and timestamp from a screenshot.",
+    "fullDescription": "trace.moe is a reverse visual search engine built specifically for anime screenshots. Drop in any uncropped anime frame — via file upload, clipboard paste, or image URL — and it scans millions of indexed frames to identify the exact series, episode number, and timestamp within seconds.\n\nEach match includes a short looping video preview of the matched moment alongside similarity percentages and metadata links (AniList / MyAnimeList), making it effortless to verify the exact scene.\n\nKey Features:\n• Frame-Accurate Scene Lookup: Identifies the anime title (native, romaji, and English), episode number, and exact timestamp down to the second.\n• Instant Video Clip Preview: Plays back the matched scene right next to your uploaded screenshot so you can visually confirm the result.\n• Flexible Input Methods: Supports drag-and-drop uploads, direct Ctrl+V clipboard paste, image URLs, and optional black-border auto-cropping (`cutBorders`).\n• High-Speed Visual Indexing: Handles color shifts, slight compression, and frame interpolation better than general-purpose reverse image search engines.\n• Public REST API & Open Source: Offers a developer-friendly API for Discord bots, browser extensions, and integrations.\n\nWebsite: https://trace.moe/\nCategory: Visual Search & Anime Lookup\nPricing: Free\nAccount Required: No\nPlatform: Web & REST API",
+    "tags": [
+      "anime",
+      "search",
+      "utilities"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/trace-moe-1.png",
+        "alt": "trace.moe anime scene search engine logo"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "remove-photos",
+    "name": "RemovePhotos",
+    "url": "https://remove.photos/",
+    "description": "Free online AI tool to automatically remove photo backgrounds and export transparent PNGs.",
+    "fullDescription": "RemovePhotos is a fast, browser-based AI image toolkit for stripping backgrounds from photos automatically and creating clean transparent PNG cutouts without needing Photoshop or an account.\n\nOptimized for portraits, product shots, animals, and graphic assets, it lets you upload JPG, PNG, or WebP files, isolate the subject with fine-grained edge detection, and either download a transparent cutout or swap in a custom color or new background right in the browser.\n\nHow It Works:\n• Upload any JPG, PNG, or WebP image directly from your device.\n• Automatic AI segmentation isolates the foreground subject with clean hair and edge detail.\n• Download as a transparent PNG immediately, or click Edit to apply solid colors, custom backgrounds, and adjustments.\n\nKey Features:\n• One-Click Background Removal: Fast automatic cutouts tuned for people, e-commerce products, animals, and banners.\n• Transparent PNG & Background Swap: Export lossless transparent PNGs or composite onto solid colors and custom scenes.\n• Extra Built-In AI Photo Utilities: Includes Unwanted Object Removal, Foreground Removal, and Photo Restoration tools on the same platform.\n• Zero Install Required: Runs entirely in the browser with a clean 3-step upload → edit → download flow.\n\nWebsite: https://remove.photos/\nCategory: AI Image Editing & Background Removal\nPricing: Free\nAccount Required: No\nPlatform: Web",
+    "tags": [
+      "image-tools",
+      "ai-tools",
+      "utilities"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/remove-photos-1.webp",
+        "alt": "RemovePhotos automatic background removal preview"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "hacksplaining",
+    "name": "Hacksplaining",
+    "url": "https://www.hacksplaining.com/",
+    "description": "Interactive browser lessons that teach web security by letting you exploit real vulnerabilities and fix them.",
+    "fullDescription": "Hacksplaining is an interactive secure-coding training platform used by over 500,000 developers to learn web and AI application security by actually executing simulated attacks in the browser — then examining the vulnerable code and learning how to defend against it.\n\nEvery lesson takes roughly 15–30 minutes and pairs guided step-by-step ethical hacking simulations with clear explanations of root causes and production-ready mitigations.\n\nCore Curriculum & Lessons:\n• Classic OWASP Top 10: SQL Injection (SQLi), Cross-Site Scripting (XSS), Cross-Site Request Forgery (CSRF), Command Injection, Path Traversal, Broken Authentication, Session Fixation, XML External Entities (XXE), and Clickjacking.\n• Modern GenAI-Era Threats: Dedicated hands-on modules such as Prompt Injection in LLM Apps showing how attackers hijack AI workflows and how to defend them.\n• Authentication & Crypto Hygiene: Practical guides on password hashing, credential stuffing, weak session management, and secure headers.\n\nKey Features:\n• Learn-by-Doing Simulations: Exploit realistic interactive mini-apps right in your browser instead of reading dry checklists.\n• Code-Level Defenses: Every attack walkthrough concludes with concrete remediation steps and defensive coding patterns.\n• Free Personal Access: 45+ interactive lessons available free for individual learners, with optional account progress tracking and a Teams plan for organizations.\n\nWebsite: https://www.hacksplaining.com/\nCategory: Interactive Security & Secure Coding Education\nPricing: Free for personal use (Paid Teams plan available)\nAccount Required: Optional (Free account tracks lesson progress)\nPlatform: Web",
+    "tags": [
+      "security",
+      "learning",
+      "dev-tools"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/hacksplaining-1.png",
+        "alt": "Hacksplaining interactive security lessons preview"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "vocal-remover",
+    "name": "Vocal Remover and Isolation",
+    "url": "https://vocalremover.org/",
+    "description": "Free browser-based AI audio toolkit to separate vocals, instrumentals, and individual stems.",
+    "fullDescription": "VocalRemover.org is a free, web-based AI audio processing suite that separates voice from music out of any song in roughly 10 seconds — producing both a karaoke (instrumental) track and an acapella (isolated vocals) track directly in your browser.\n\nBeyond vocal isolation, the site bundles a complete set of lightweight browser audio utilities for musicians, DJs, video editors, and karaoke creators with no software installation or sign-up required.\n\nKey Features:\n• AI Vocal & Instrumental Remover: Upload any song and split vocals from backing instruments with live dual-slider mix playback and individual downloads.\n• Multi-Stem Splitter AI: Separate full audio mixes into isolated stems including vocals, bass, drums, and other instruments.\n• Pitch & Tempo Changer (Pitcher): Shift musical key and playback speed independently without distorting audio quality.\n• Key & BPM Finder: Automatically analyzes uploaded songs to detect musical key and tempo (beats per minute).\n• Built-In Audio Editors & Recorders: Includes Audio Cutter, Audio Joiner, Voice Recorder, and Karaoke Recorder right in the same minimal web interface.\n• Fast, Free & Zero Install: Runs in the browser in ~10 seconds per track with no login required.\n\nWebsite: https://vocalremover.org/\nCategory: AI Audio Processing & Stem Separation\nPricing: Free (Donation-supported)\nAccount Required: No\nPlatform: Web",
+    "tags": [
+      "audio",
+      "ai-tools",
+      "utilities"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/vocal-remover-1.png",
+        "alt": "Vocal Remover and Isolation AI player preview"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  },
+  {
+    "slug": "brud-code",
+    "name": "Brud Code",
+    "url": "https://brudcode.com/",
+    "description": "Free, open-source VS Code extension that turns any AI chatbot into an agentic coding tool via clipboard.",
+    "fullDescription": "Brud Code (by Akkhar-Labs) is a free, MIT-licensed open-source Visual Studio Code extension designed for unlimited AI coding without paid IDE subscriptions, token meters, or API keys.\n\nIts philosophy is simple: every AI IDE charges you for the model, but you already have free web chats. Brud Code acts as the hands — reading your repository, gathering the files that matter, generating a structured prompt you paste into any AI chatbot, and then parsing the pasted reply to apply multi-file edits straight to disk.\n\nHow It Works:\n• Context & Plan Gathering: Brud reads your repo structure, selects relevant files, and formats a complete prompt ready for your clipboard.\n• Paste Into Any AI Chat: Paste into ChatGPT, Claude, Gemini, DeepSeek, Grok, or local Llama/Ollama — no API keys, cloud proxy, or account needed.\n• One Copy Back to Apply: Copy the model's response back into Brud Code, inspect the diff preview, and apply multi-file changes automatically.\n\nKey Features:\n• Works With Any Model: Compatible with ChatGPT, Claude, Gemini, DeepSeek, Grok, and local Ollama models via web or desktop chat.\n• Zero Subscriptions, Zero API Keys, Zero Cloud: 100% local MIT open-source workflow with no usage meter or sign-in.\n• Multi-File Edits & Diff Previews: Reviews proposed changes clearly before writing files to disk.\n• Safety Snapshots & One-Click Undo: Built-in repository snapshots and live terminal tools inside the VS Code panel.\n• 1-Minute Setup: Install directly from the VS Code Marketplace (`Akkhar-Labs`) or manually from GitHub Releases `.vsix`.\n\nQuick Start:\ncode --install-extension brud-code-*.vsix\n\nWebsite: https://brudcode.com/\nCategory: AI Coding & Developer Tools\nPricing: Free (MIT Open Source)\nAccount Required: No\nPlatform: Visual Studio Code Extension",
+    "tags": [
+      "ai-tools",
+      "dev-tools",
+      "open-source"
+    ],
+    "images": [
+      {
+        "src": "/images/websites/brud-code-1.jpg",
+        "alt": "Brud Code VS Code extension preview"
+      }
+    ],
+    "dateAdded": "2026-12-23"
+  }
+]
